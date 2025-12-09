@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: BodegaMilenium
+  devtools:
+    restart:
+      enabled: false
+    livereload:
+      enabled: false
+  datasource:
+    url: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:6543/postgres?sslmode=require
+    username: postgres.mijknlmtmfkkcjspnahp
+    password: hRmX5oVX4Tlb5MSr
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 0
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      initialization-fail-timeout: 10000
+      leak-detection-threshold: 60000
+      data-source-properties:
+        preferQueryMode: simple
+        ApplicationName: BodegaMilenium
+        prepareThreshold: 0
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        connection:
+          autocommit: true
+    open-in-view: false
+jwt:
+  secret: BodegaMileniumSecretKeyForJwtAuthenticationThatIsAtLeast256BitsLongToWorkWithHS256Algorithm2024
+  expiration-ms: 3600000
+  issuer: BodegaMilenium
+server:
+  port: 8080
