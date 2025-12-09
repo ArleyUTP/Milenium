@@ -28,8 +28,44 @@ public class CajaService {
 
     public SesionCajaResponse getCurrentSession() {
         return sesionCajaRepository.findFirstByEstadoOrderByIdSesionDesc("Abierta")
-                .map(this::toResponse)
+                .map(this::toResponseWithRealTimeTotals)
                 .orElse(null);
+    }
+
+    /**
+     * Convierte una sesión a response calculando los totales en tiempo real
+     * desde las ventas del día (para sesiones abiertas)
+     */
+    private SesionCajaResponse toResponseWithRealTimeTotals(SesionCaja sesion) {
+        LocalDateTime startOfDay = sesion.getFecha().atStartOfDay();
+        LocalDateTime endOfDay = sesion.getFecha().atTime(LocalTime.MAX);
+
+        List<Venta> ventasDelDia = ventaRepository.findByDateRange(startOfDay, endOfDay);
+
+        BigDecimal totalEfectivo = BigDecimal.ZERO;
+        BigDecimal totalTarjeta = BigDecimal.ZERO;
+        BigDecimal totalYape = BigDecimal.ZERO;
+
+        for (Venta venta : ventasDelDia) {
+            if ("Completada".equals(venta.getEstado())) {
+                switch (venta.getMetodoPago()) {
+                    case "Efectivo" -> totalEfectivo = totalEfectivo.add(venta.getTotal());
+                    case "Tarjeta" -> totalTarjeta = totalTarjeta.add(venta.getTotal());
+                    case "Yape" -> totalYape = totalYape.add(venta.getTotal());
+                }
+            }
+        }
+
+        return SesionCajaResponse.builder()
+                .idSesion(sesion.getIdSesion())
+                .fecha(sesion.getFecha())
+                .idUsuario(sesion.getUsuario() != null ? sesion.getUsuario().getIdUsuario() : null)
+                .totalEfectivo(totalEfectivo)
+                .totalTarjeta(totalTarjeta)
+                .totalYape(totalYape)
+                .totalVentas(totalEfectivo.add(totalTarjeta).add(totalYape))
+                .estado(sesion.getEstado())
+                .build();
     }
 
     public List<SesionCajaResponse> getAllSessions() {
@@ -102,13 +138,25 @@ public class CajaService {
     }
 
     private SesionCajaResponse toResponse(SesionCaja sesion) {
+        // Calcular totalYape de las ventas del día de la sesión
+        LocalDateTime startOfDay = sesion.getFecha().atStartOfDay();
+        LocalDateTime endOfDay = sesion.getFecha().atTime(LocalTime.MAX);
+        
+        BigDecimal totalYape = BigDecimal.ZERO;
+        List<Venta> ventasDelDia = ventaRepository.findByDateRange(startOfDay, endOfDay);
+        for (Venta venta : ventasDelDia) {
+            if ("Completada".equals(venta.getEstado()) && "Yape".equals(venta.getMetodoPago())) {
+                totalYape = totalYape.add(venta.getTotal());
+            }
+        }
+        
         return SesionCajaResponse.builder()
                 .idSesion(sesion.getIdSesion())
                 .fecha(sesion.getFecha())
                 .idUsuario(sesion.getUsuario() != null ? sesion.getUsuario().getIdUsuario() : null)
                 .totalEfectivo(sesion.getTotalEfectivo())
                 .totalTarjeta(sesion.getTotalTarjeta())
-                .totalYape(BigDecimal.ZERO)
+                .totalYape(totalYape)
                 .totalVentas(sesion.getTotalVentas())
                 .estado(sesion.getEstado())
                 .build();

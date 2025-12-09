@@ -2,6 +2,7 @@ package com.milinium.bodega.modules.venta.controllers;
 
 import com.milinium.bodega.modules.venta.dto.CreateVentaRequest;
 import com.milinium.bodega.modules.venta.dto.CreateVentaResponse;
+import com.milinium.bodega.modules.venta.dto.DetalleVentaResponse;
 import com.milinium.bodega.modules.venta.dto.VentaResponse;
 import com.milinium.bodega.modules.venta.services.VentaService;
 import jakarta.validation.Valid;
@@ -31,6 +32,11 @@ public class VentaController {
     @GetMapping("/{id}")
     public ResponseEntity<VentaResponse> getById(@PathVariable Integer id) {
         return ResponseEntity.ok(ventaService.findById(id));
+    }
+
+    @GetMapping("/{id}/detalles")
+    public ResponseEntity<List<DetalleVentaResponse>> getDetallesByVentaId(@PathVariable Integer id) {
+        return ResponseEntity.ok(ventaService.findDetallesByVentaId(id));
     }
 
     @GetMapping("/range")

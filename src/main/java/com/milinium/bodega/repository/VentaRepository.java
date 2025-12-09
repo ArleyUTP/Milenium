@@ -23,4 +23,6 @@ public interface VentaRepository extends JpaRepository<Venta, Integer> {
 
     @Query("SELECT SUM(v.total) FROM Venta v WHERE v.fechaHora >= :inicio AND v.fechaHora <= :fin AND v.estado = 'Completada'")
     Double sumTotalByDateRange(@Param("inicio") LocalDateTime inicio, @Param("fin") LocalDateTime fin);
+
+    List<Venta> findAllByOrderByFechaHoraDesc();
 }

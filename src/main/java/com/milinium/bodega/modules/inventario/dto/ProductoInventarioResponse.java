@@ -14,6 +14,9 @@ import java.math.BigDecimal;
 public class ProductoInventarioResponse {
     private Integer idProducto;
     private String nombre;
+    private String descripcion;
     private BigDecimal precioUnitario;
+    private String codigoBarra;
     private String categoria;
+    private String unidadMedida;
 }

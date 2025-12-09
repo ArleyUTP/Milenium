@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -23,7 +24,12 @@ import lombok.Setter;
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
-@Table(name = "Inventario")
+@Table(name = "Inventario", indexes = {
+    @Index(name = "idx_inventario_producto", columnList = "idProducto"),
+    @Index(name = "idx_inventario_cantidad", columnList = "cantidad"),
+    @Index(name = "idx_inventario_low_stock", columnList = "cantidad, stockMinimo"),
+    @Index(name = "idx_inventario_fecha", columnList = "fechaActualizacion")
+})
 public class Inventario {
 
     @Id

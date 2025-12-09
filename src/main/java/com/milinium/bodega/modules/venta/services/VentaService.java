@@ -32,7 +32,7 @@ public class VentaService {
     private final InventarioService inventarioService;
 
     public List<VentaResponse> findAll() {
-        return ventaRepository.findAll().stream()
+        return ventaRepository.findAllByOrderByFechaHoraDesc().stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -46,6 +46,16 @@ public class VentaService {
     public List<VentaResponse> findByDateRange(LocalDateTime inicio, LocalDateTime fin) {
         return ventaRepository.findByDateRange(inicio, fin).stream()
                 .map(this::toResponse)
+                .toList();
+    }
+
+    public List<DetalleVentaResponse> findDetallesByVentaId(Integer idVenta) {
+        // Verificar que la venta existe
+        ventaRepository.findById(idVenta)
+                .orElseThrow(() -> new EntityNotFoundException("Venta no encontrada"));
+        
+        return detalleVentaRepository.findByVentaIdVenta(idVenta).stream()
+                .map(this::toDetalleResponse)
                 .toList();
     }
 

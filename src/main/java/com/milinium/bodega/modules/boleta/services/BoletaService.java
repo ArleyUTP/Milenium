@@ -26,7 +26,7 @@ public class BoletaService {
     private static final AtomicLong counter = new AtomicLong(System.currentTimeMillis() % 100000);
 
     public List<BoletaResponse> findAll() {
-        return boletaRepository.findAll().stream()
+        return boletaRepository.findAllByOrderById().stream()
                 .map(this::toResponse)
                 .toList();
     }

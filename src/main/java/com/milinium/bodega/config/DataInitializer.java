@@ -79,7 +79,7 @@ public class DataInitializer implements CommandLineRunner {
             clienteRepository.save(Cliente.builder()
                     .nombre("María García")
                     .telefono("987654321")
-                    .direccion("Av. Principal 123")
+                    .direccion("Av. San Martín 408")
                     .correo("maria@email.com")
                     .build());
 

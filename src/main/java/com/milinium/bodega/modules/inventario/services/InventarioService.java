@@ -23,7 +23,7 @@ public class InventarioService {
     private final ProductoRepository productoRepository;
 
     public List<InventarioResponse> findAll() {
-        return inventarioRepository.findAll().stream()
+        return inventarioRepository.findAllWithProducto().stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -97,8 +97,11 @@ public class InventarioService {
             productoResponse = ProductoInventarioResponse.builder()
                     .idProducto(inventario.getProducto().getIdProducto())
                     .nombre(inventario.getProducto().getNombre())
+                    .descripcion(inventario.getProducto().getDescripcion())
                     .precioUnitario(inventario.getProducto().getPrecioUnitario())
+                    .codigoBarra(inventario.getProducto().getCodigoBarra())
                     .categoria(inventario.getProducto().getCategoria())
+                    .unidadMedida(inventario.getProducto().getUnidadMedida())
                     .build();
         }
 
